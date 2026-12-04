@@ -1,0 +1,23 @@
+#nf-translate-subs {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  z-index: 2147483647;
+  pointer-events: none;
+  text-align: center;
+  white-space: pre-line;
+  color: #ffeb3b;
+  font-weight: 600;
+  line-height: 1.35;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  text-shadow: 0 0 4px #000, 0 0 4px #000, 2px 2px 2px #000;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 12px;
+  border-radius: 6px;
+  visibility: hidden;
+}
+
+.nf-translate-hide-original .player-timedtext {
+  opacity: 0 !important;
+}
