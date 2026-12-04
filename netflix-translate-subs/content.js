@@ -2,7 +2,7 @@
 (() => {
   const DEFAULTS = {
     enabled: true,
-    target: "zh-CN",
+    targets: ["zh-CN", "ko", "en"], // 同时显示多种语言，一种一行
     fontSize: 28,
     bottom: 4,          // 距离画面底部的百分比
     hideOriginal: false
@@ -65,35 +65,53 @@
     return lines.join("\n").trim();
   }
 
-  function setOverlayText(text) {
+  function setOverlayLines(lines) {
     const el = ensureOverlay();
     if (!el) return;
-    el.textContent = text;
-    el.style.visibility = text ? "visible" : "hidden";
+    el.textContent = "";
+    lines.forEach(({ lang, text }) => {
+      const div = document.createElement("div");
+      div.className = "nf-line nf-lang-" + lang;
+      div.textContent = text;
+      el.appendChild(div);
+    });
+    el.style.visibility = lines.length ? "visible" : "hidden";
   }
 
-  function onChange() {
+  function translateOne(text, target) {
+    return new Promise((resolve) => {
+      try {
+        chrome.runtime.sendMessage({ type: "translate", text, target }, (res) => {
+          if (chrome.runtime.lastError || !res || !res.ok) return resolve(null);
+          resolve(res.translated);
+        });
+      } catch (e) {
+        resolve(null); // 扩展被重新加载后旧脚本会失效，刷新页面即可恢复
+      }
+    });
+  }
+
+  async function onChange() {
     if (!settings.enabled) return;
     const text = readSubtitle();
     if (text === lastText) return;
     lastText = text;
 
     if (!text) {
-      setOverlayText("");
+      setOverlayLines([]);
       return;
     }
     const id = ++requestId;
-    try {
-      chrome.runtime.sendMessage(
-        { type: "translate", text, target: settings.target },
-        (res) => {
-          if (chrome.runtime.lastError || id !== requestId) return;
-          if (res && res.ok) setOverlayText(res.translated);
-        }
-      );
-    } catch (e) {
-      // 扩展被重新加载后旧脚本会失效，忽略即可（刷新页面即可恢复）
-    }
+    const targets = settings.targets || [];
+    const results = await Promise.all(targets.map((t) => translateOne(text, t)));
+    if (id !== requestId) return; // 字幕已经换了，丢掉旧结果
+    const norm = (x) => x.replace(/\s+/g, " ").trim().toLowerCase();
+    const lines = [];
+    results.forEach((r, i) => {
+      // 跟原字幕一样的就不重复显示（比如原字幕本来就是英语）
+      if (r && norm(r) !== norm(text)) lines.push({ lang: targets[i], text: r });
+    });
+    setOverlayLines(lines);
   }
 
   // 奈飞是单页应用，直接观察整个页面的变化，再节流处理

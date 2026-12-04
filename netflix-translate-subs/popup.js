@@ -1,9 +1,9 @@
-const DEFAULTS = { enabled: true, target: "zh-CN", fontSize: 28, bottom: 4, hideOriginal: false };
+const DEFAULTS = { enabled: true, targets: ["zh-CN", "ko", "en"], fontSize: 28, bottom: 4, hideOriginal: false };
 const $ = (id) => document.getElementById(id);
 
 chrome.storage.sync.get(DEFAULTS, (s) => {
   $("enabled").checked = s.enabled;
-  $("target").value = s.target;
+  document.querySelectorAll(".lang").forEach((c) => (c.checked = s.targets.includes(c.value)));
   $("fontSize").value = s.fontSize;
   $("bottom").value = s.bottom;
   $("hideOriginal").checked = s.hideOriginal;
@@ -13,7 +13,12 @@ chrome.storage.sync.get(DEFAULTS, (s) => {
 
 $("enabled").onchange = (e) => chrome.storage.sync.set({ enabled: e.target.checked });
 $("hideOriginal").onchange = (e) => chrome.storage.sync.set({ hideOriginal: e.target.checked });
-$("target").onchange = (e) => chrome.storage.sync.set({ target: e.target.value });
+document.querySelectorAll(".lang").forEach((c) => {
+  c.onchange = () => {
+    const targets = [...document.querySelectorAll(".lang:checked")].map((x) => x.value);
+    chrome.storage.sync.set({ targets });
+  };
+});
 $("fontSize").oninput = (e) => {
   $("fontSizeVal").textContent = e.target.value;
   chrome.storage.sync.set({ fontSize: Number(e.target.value) });

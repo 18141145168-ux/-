@@ -7,7 +7,7 @@
   pointer-events: none;
   text-align: center;
   white-space: pre-line;
-  color: #ffeb3b;
+  color: #fff;
   font-weight: 600;
   line-height: 1.35;
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -17,6 +17,12 @@
   border-radius: 6px;
   visibility: hidden;
 }
+
+#nf-translate-subs .nf-line { margin: 2px 0; }
+#nf-translate-subs .nf-lang-zh-CN,
+#nf-translate-subs .nf-lang-zh-TW { color: #ffeb3b; }
+#nf-translate-subs .nf-lang-ko { color: #7fdbff; }
+#nf-translate-subs .nf-lang-en { color: #b9f6ca; }
 
 .nf-translate-hide-original .player-timedtext {
   opacity: 0 !important;
